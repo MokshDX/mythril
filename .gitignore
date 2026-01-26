@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# Build output (out-of-tree)
+build/
