@@ -1,57 +1,104 @@
 # Mythril
 
-**A deterministic simulation kernel that defines time, order, and execution rules for hardware-accurate emulation cores.**
+Mythril is a deterministic simulation kernel designed to model time and execution order explicitly.
+
+Its purpose is to provide a truthful, reproducible foundation for hardware simulation—where correctness, ordering, and timing are enforced by construction rather than approximated by convention.
+
+Mythril does not emulate any specific system. It defines the rules of simulated reality.
 
 ---
 
-## What Mythril Is
+## Core Principles
 
-Mythril is a specialized deterministic simulation kernel designed to act as the governing layer for hardware emulation cores. It defines how simulated time advances and enforces a fixed, repeatable execution order across all registered components.
+### Time Is Explicit
 
-Rather than emulating any specific hardware, Mythril provides the foundational “laws of physics” that emulator cores must obey. By replacing host-dependent timing with a controlled virtual clock, Mythril ensures that emulated systems behave consistently and reproducibly across platforms and executions.
+Mythril owns simulated time.
 
-Emulator cores plug into Mythril and advance their internal state only when permitted by the kernel, according to the timing and ordering rules Mythril defines.
+Time advances only when explicitly authorized by the kernel. There is no dependence on wall-clock time, operating system scheduling, frame pacing, or implicit batching.
 
----
+A kernel tick represents one indivisible advancement of simulated time. Any relationship between ticks and hardware-specific units (cycles, dots, samples) is defined externally by the systems being modeled.
 
-## What Mythril Guarantees
+### Ordering Is Semantic
 
-- **Deterministic execution**  
-  Given the same initial state and the same sequence of inputs, Mythril guarantees identical results across runs and platforms.
+Execution order is deterministic and observable.
 
-- **Controlled time progression**  
-  Simulated time advances in discrete steps independent of the host system’s wall-clock time.
+Components are stepped in a stable, explicitly defined order. This ordering is a semantic property of the simulation and is treated as part of time itself, not as an implementation detail.
 
-- **Fixed execution order**  
-  All registered components update in a well-defined, repeatable order, eliminating race conditions and nondeterminism.
+This enables correct modeling of:
 
-- **Reproducibility by design**  
-  Execution can be replayed, debugged, and reasoned about at specific simulation steps without timing drift or host interference.
+- bus contention
+- interrupt visibility
+- race-like hardware effects
+- link cable and signal timing
 
----
+### Determinism First
 
-## What Mythril Does *Not* Do
+Given the same inputs, Mythril produces the same behavior—bit-for-bit, run after run.
 
-Mythril explicitly does **not**:
+This guarantees:
 
-- Emulate CPUs, GPUs, PPUs, or other hardware devices
-- Implement instruction sets or memory maps
-- Handle graphics, audio, input, or UI
-- Contain networking or platform-specific code
-- Interpret game or system behavior
-
-All hardware-specific logic belongs exclusively to emulator cores built on top of Mythril.
+- reproducible execution
+- deterministic replay
+- reliable debugging
+- consistent network synchronization
 
 ---
 
-## Design Philosophy
+## What Mythril Is Not
 
-Mythril prioritizes **correctness and determinism over convenience or performance shortcuts**. Any optimization must preserve exact simulated behavior and must not alter execution order or timing semantics.
+Mythril is **not**:
 
-Accuracy emerges from the fidelity of individual emulator cores; Mythril’s role is to make that accuracy possible by enforcing strict control over time and causality.
+- an emulator
+- a scheduler
+- a framework
+- a frontend
+- a timing convenience layer
+
+It has no knowledge of:
+
+- systems
+- CPUs
+- frames
+- games
+- cores
+- performance modes
+
+Policy does not belong in the kernel.
 
 ---
 
-## Project Status
+## Hardware-Faithful Interaction
 
-Mythril is in early development and currently focuses on defining core timing, execution order, and determinism primitives.
+Mythril is designed to support hardware-faithful interaction beyond a single machine.
+
+This includes, but is not limited to:
+
+- link cable–style communication
+- online connectivity modeled as physical I/O with latency
+- deterministic synchronization across machines
+- interaction with real hardware and cartridges
+
+Networking is treated as hardware behavior, not as state synchronization.
+
+---
+
+## Scope and Status
+
+Mythril is intentionally minimal.
+
+Current focus is on:
+
+- correctness of time ownership
+- deterministic execution order
+- strict lifecycle semantics
+- long-term architectural stability
+
+Features such as diagnostics, tracing, and tooling may be added later, but core semantics are designed to remain stable.
+
+---
+
+## Design Philosophy Summary
+
+If a simulation lies about time, it has already failed.
+
+Mythril exists to ensure that simulated hardware can participate in the world as if it were real hardware itself.
